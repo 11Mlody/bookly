@@ -153,12 +153,17 @@
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
   color: var(--ink);
-  transition: background var(--t) var(--ease);
+  transition: border-color var(--t) var(--ease);
 }
-.service-row:hover { background: var(--surface); }
-.service-row:hover .service-name { color: var(--brass); }
-.service-row:hover .arrow { transform: translateX(4px); }
-.service-row .idx { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+.service-row:hover { border-bottom-color: var(--brass); }
+.service-row:hover .idx { color: var(--brass); }
+.service-row:hover .arrow { transform: translateX(4px); color: var(--ink); }
+.service-row .idx {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--faint);
+  transition: color var(--t) var(--ease);
+}
 .service-name { font-size: 19px; font-weight: 500; transition: color var(--t) var(--ease); }
 .service-dur { font-family: var(--font-mono); font-size: 12px; color: var(--faint); }
 .service-price { font-family: var(--font-mono); font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }

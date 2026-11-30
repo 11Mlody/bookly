@@ -57,6 +57,7 @@ export default function Confirm() {
 
               <div className="confirm-meta-block">
                 <span className="confirm-rule" aria-hidden="true" />
+                <span className="label confirm-code-label">Numer rezerwacji</span>
                 <span className="confirm-code">{booking.code}</span>
               </div>
 

@@ -148,18 +148,53 @@
 .admin-cards { display: none; }
 
 /* login */
-.login-wrap { min-height: calc(100svh - var(--header-h)); display: grid; place-items: center; padding: 40px 20px; }
-.login-card {
-  width: 380px;
-  max-width: 100%;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-card);
-  padding: 32px;
+.login-wrap {
+  min-height: calc(100svh - var(--header-h));
+  display: flex;
+  align-items: center;
+  padding-block: 72px;
 }
-.login-brand { font-family: var(--font-display); font-size: 28px; }
-.login-sub { color: var(--faint); margin-top: 4px; }
-.login-form { display: flex; flex-direction: column; gap: 16px; margin-top: 24px; }
+.login-grid {
+  display: grid;
+  grid-template-columns: 7fr 4fr;
+  gap: 64px;
+  align-items: end;
+  width: 100%;
+}
+.login-eyebrow { color: var(--faint); }
+.login-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(52px, 6.6vw, 96px);
+  line-height: .95;
+  letter-spacing: -.02em;
+  margin-top: 20px;
+  max-width: 12ch;
+}
+.login-facts {
+  margin: 40px 0 0;
+  border-top: 1px solid var(--rule);
+  max-width: 520px;
+}
+.login-facts div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 24px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.login-facts dt {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-top: 3px;
+}
+.login-facts dd { margin: 0; font-size: 15px; color: var(--ink); }
+.login-panel { border-top: 1px solid var(--rule-strong); padding-top: 24px; min-width: 0; }
+.login-form { display: flex; flex-direction: column; gap: 18px; }
+.login-foot { margin-top: 20px; font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
 .password-wrap { position: relative; }
 .password-wrap .input { padding-right: 64px; }
 .show-pass {
@@ -182,8 +217,14 @@
 @media (max-width: 1023px) {
   .detail-grid { grid-template-columns: 1fr; }
   .detail-cancel { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 12px; }
+  .login-wrap { padding-block: 48px; }
+  .login-grid { grid-template-columns: 1fr; gap: 40px; align-items: start; }
+  .login-facts { margin-top: 28px; max-width: none; }
+  .login-facts div { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; }
 }
 @media (max-width: 767px) {
+  .login-wrap { padding-block: 32px; }
+  .login-title { font-size: 44px; }
   .admin-page { padding-block: 24px 96px; }
   .kpis { flex-direction: column; gap: 16px; }
   .kpi { padding: 0; }
