@@ -33,9 +33,8 @@ export default function AdminLogin() {
     <>
       <header className="booking-header">
         <div className="container header-inner">
-          <Link to="/" className="back-link">← Strona główna</Link>
           <Link to="/" className="brand">Bookly<span className="brand-dot">.</span></Link>
-          <span />
+          <Link to="/" className="back-link">← Strona główna</Link>
         </div>
       </header>
 
@@ -79,8 +78,6 @@ export default function AdminLogin() {
               {busy ? 'Logowanie…' : 'Zaloguj'}
             </button>
           </form>
-
-          <Link to="/" className="login-back">← Wróć na stronę</Link>
         </div>
       </main>
     </>

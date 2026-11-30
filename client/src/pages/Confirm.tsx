@@ -29,54 +29,89 @@ export default function Confirm() {
     return () => { alive = false; };
   }, [id]);
 
+  const paid = booking?.paymentStatus === 'paid';
+  const dueOnSite =
+    booking && paid ? Math.max(booking.priceCents - booking.depositCents, 0) : null;
+
   return (
     <main className="container confirm-wrap">
-      <div className="confirm-card">
-        <div className="confirm-rule" />
-        {error && (
-          <>
-            <h1 className="display-2">Nie ma takiej rezerwacji.</h1>
-            <p className="confirm-note">{error}</p>
-            <div className="confirm-actions">
-              <Link to="/" className="btn btn-outline">Wróć na stronę główną</Link>
-            </div>
-          </>
-        )}
+      <div className="confirm-grid">
+        <div className="confirm-left">
+          {error && (
+            <>
+              <h1 className="confirm-title">Nie ma takiej rezerwacji.</h1>
+              <p className="confirm-note">{error}</p>
+              <div className="confirm-actions">
+                <Link to="/" className="confirm-cta">Wróć na stronę główną</Link>
+              </div>
+            </>
+          )}
 
-        {!error && !booking && <p className="muted">Wczytujemy rezerwację…</p>}
+          {!error && !booking && <p className="muted">Wczytujemy rezerwację…</p>}
 
-        {booking && (
-          <>
-            <h1 className="display-2">Rezerwacja przyjęta.</h1>
-            <div className="confirm-code">{booking.code}</div>
-            <p className="confirm-note">
-              {booking.customerEmail
-                ? `Potwierdzenie na adres ${booking.customerEmail} (demo: e-maila nie wysyłamy).`
-                : 'Zapisz kod — przyda się przy zmianie terminu.'}
-            </p>
+          {booking && (
+            <>
+              <h1 className="confirm-title">
+                {booking.status === 'cancelled' ? 'Rezerwacja anulowana.' : 'Rezerwacja przyjęta.'}
+              </h1>
 
-            <div className="confirm-lines">
-              {booking.serviceName} · {prettyDate(booking.date)} · {booking.time}–{booking.endTime}
-            </div>
-            <div className="confirm-lines">
-              {booking.paymentStatus === 'paid'
-                ? `Zaliczka ${formatPln(booking.depositCents)} opłacona · na miejscu ${formatPln(booking.priceCents - booking.depositCents)}`
-                : booking.status === 'cancelled'
-                  ? 'Rezerwacja anulowana.'
-                  : `Zaliczka ${formatPln(booking.depositCents)} — oczekujemy na potwierdzenie płatności.`}
-            </div>
+              <div className="confirm-meta-block">
+                <span className="confirm-rule" aria-hidden="true" />
+                <span className="confirm-code">{booking.code}</span>
+              </div>
 
-            <div className="confirm-meta">
-              <span>ul. Przykładowa 12, 20-001 Lublin</span>
-              <a href="tel:+48600000000">+48 600 000 000</a>
-            </div>
+              <p className="confirm-note">
+                {booking.customerEmail
+                  ? `Potwierdzenie na adres ${booking.customerEmail} (demo: e-maila nie wysyłamy).`
+                  : 'Zapisz kod — przyda się przy zmianie terminu.'}
+              </p>
 
-            <div className="confirm-actions">
-              <Link to="/" className="btn btn-outline">Wróć na stronę główną</Link>
-              <button className="btn btn-primary" onClick={() => navigate('/rezerwacja')}>Zmień rezerwację</button>
-            </div>
-          </>
-        )}
+              <dl className="confirm-dl">
+                <div>
+                  <dt>Usługa</dt>
+                  <dd>{booking.serviceName}</dd>
+                </div>
+                <div>
+                  <dt>Termin</dt>
+                  <dd className="muted">{prettyDate(booking.date)} · {booking.time}–{booking.endTime}</dd>
+                </div>
+                <div>
+                  <dt>Zaliczka</dt>
+                  <dd>
+                    {paid
+                      ? `${formatPln(booking.depositCents)} opłacona`
+                      : booking.status === 'cancelled'
+                        ? 'Zwrot w toku'
+                        : `${formatPln(booking.depositCents)} — czekamy na potwierdzenie`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Do zapłaty na miejscu</dt>
+                  <dd>{dueOnSite === null ? '—' : formatPln(dueOnSite)}</dd>
+                </div>
+                <div>
+                  <dt>Adres</dt>
+                  <dd className="muted">ul. Przykładowa 12, 20-001 Lublin</dd>
+                </div>
+                <div>
+                  <dt>Telefon</dt>
+                  <dd className="muted">+48 600 000 000</dd>
+                </div>
+              </dl>
+
+              <div className="confirm-actions">
+                <Link to="/" className="confirm-cta">Wróć na stronę główną</Link>
+                <button className="confirm-link" onClick={() => navigate('/rezerwacja')}>
+                  Zmień rezerwację
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="confirm-right" aria-hidden="true">
+          {booking && <span className="confirm-hour">{booking.time}</span>}
+        </div>
       </div>
     </main>
   );

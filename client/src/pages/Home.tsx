@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, dayNumber, formatPln, GROUP_LABELS, shortWeekday, slotGroup, type Service, type TodayDay } from '../api';
 import { Link, navigate } from '../router';
 
@@ -7,10 +7,24 @@ export default function Home() {
   const [today, setToday] = useState<{ service: Service; days: TodayDay[] } | null>(null);
   const [activeDay, setActiveDay] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [barVisible, setBarVisible] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     api<{ services: Service[] }>('/api/services').then((d) => setServices(d.services)).catch(() => {});
     api<{ service: Service; days: TodayDay[] }>('/api/today').then(setToday).catch(() => {});
+  }, []);
+
+  // the mobile CTA only appears once the hero has left the viewport
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => setBarVisible(!entry.isIntersecting),
+      { rootMargin: '-64px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
   }, []);
 
   const day = today?.days[activeDay];
@@ -40,7 +54,6 @@ export default function Home() {
             <a href="#studio" className="label">Studio</a>
           </nav>
           <div className="header-actions">
-            <Link to="/rezerwacja" className="header-cta label">Zarezerwuj</Link>
             <Link to="/admin" className="panel-link label">Panel</Link>
             <button className="menu-btn" aria-label="Otwórz menu" onClick={() => setMenuOpen(true)}>Menu</button>
           </div>
@@ -66,7 +79,7 @@ export default function Home() {
       )}
 
       <main>
-        <section className="hero">
+        <section className="hero" ref={heroRef}>
           <div className="container hero-grid">
             <div className="hero-copy">
               <p className="label hero-eyebrow">Bookly · Rezerwacje online</p>
@@ -77,7 +90,6 @@ export default function Home() {
               </p>
               <div className="hero-ctas">
                 <Link to="/rezerwacja" className="btn btn-primary">Zarezerwuj wizytę</Link>
-                <a href="#uslugi" className="link-underline">Zobacz cennik</a>
               </div>
               <div className="hero-facts label">
                 <span>45–75 min</span>
@@ -137,7 +149,7 @@ export default function Home() {
         <section className="section section--after-hero" id="uslugi" aria-labelledby="uslugi-title">
           <div className="container">
             <div className="section-head">
-              <p className="section-eyebrow label"><span className="idx">02</span> / Usługi i cennik</p>
+              <p className="section-eyebrow label"><span className="idx">01</span> /</p>
               <h2 className="display-2" id="uslugi-title">Usługi i cennik</h2>
               <p className="section-sub">Każda wizyta to jeden termin. Cena znana przed rezerwacją.</p>
             </div>
@@ -159,7 +171,7 @@ export default function Home() {
         <section className="section" id="jak-to-dziala" aria-labelledby="jak-title">
           <div className="container">
             <div className="section-head">
-              <p className="section-eyebrow label"><span className="idx">03</span> / Jak to działa</p>
+              <p className="section-eyebrow label"><span className="idx">02</span> /</p>
               <h2 className="display-2" id="jak-title">Jak to działa</h2>
             </div>
             <div className="steps3">
@@ -188,7 +200,7 @@ export default function Home() {
         <section className="section" id="studio" aria-labelledby="studio-title">
           <div className="container">
             <div className="section-head">
-              <p className="section-eyebrow label"><span className="idx">04</span> / Studio</p>
+              <p className="section-eyebrow label"><span className="idx">03</span> /</p>
               <h2 className="display-2" id="studio-title">Studio</h2>
             </div>
             <div className="studio-grid">
@@ -240,7 +252,7 @@ export default function Home() {
         </div>
       </footer>
 
-      <div className="mobile-bar">
+      <div className={`mobile-bar ${barVisible ? 'is-visible' : ''}`}>
         <Link to="/rezerwacja" className="btn btn-primary btn-block">Zarezerwuj</Link>
       </div>
     </>

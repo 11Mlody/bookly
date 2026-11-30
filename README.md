@@ -125,7 +125,9 @@ variables. The compose file is the single source of truth for the deployment.
 | Confirmation, 1440x810 | `screens/confirm-1440x810.png` |
 | Admin login, 1440x810 | `screens/admin-login-1440x810.png` |
 | Admin panel, 1440x810 | `screens/admin-panel-1440x810.png` |
-| Mobile home / booking / admin, 390x844 | `screens/mobile-*-390x844.png` |
+| Mobile home, 375x812 | `screens/home-375x812.png` |
+| Mobile booking, step 2 / step 3, 375x812 | `screens/booking-step2-375x812.png`, `screens/booking-step3-375x812.png` |
+| Mobile admin panel, 375x812 | `screens/admin-panel-375x812.png` |
 
 ## Project structure
 

@@ -220,13 +220,19 @@ export default function Booking() {
 
   function renderSummaryRows() {
     return (
-      <>
-        <div className="summary-rows">
-          <div className="summary-row"><span>Zaliczka online</span><span className="v">{formatPln(summaryDeposit)}</span></div>
-          <div className="summary-row"><span>Na miejscu</span><span className="v">{formatPln(Math.max(summaryPrice - summaryDeposit, 0))}</span></div>
-          <div className="summary-row total"><span>Razem</span><span className="v">{formatPln(summaryPrice)}</span></div>
-        </div>
-      </>
+      <div className="summary-rows">
+        <div className="summary-row"><span>Zaliczka online</span><span className="v">{formatPln(summaryDeposit)}</span></div>
+        <div className="summary-row"><span>Na miejscu</span><span className="v">{formatPln(Math.max(summaryPrice - summaryDeposit, 0))}</span></div>
+      </div>
+    );
+  }
+
+  function renderSummaryTotal() {
+    return (
+      <div className="summary-total">
+        <span className="label">Razem</span>
+        <span className="amount">{formatPln(summaryPrice)}</span>
+      </div>
     );
   }
 
@@ -234,9 +240,8 @@ export default function Booking() {
     <>
       <header className="booking-header">
         <div className="container header-inner">
-          <button className="back-link" onClick={() => navigate('/')}>← Wróć</button>
           <Link to="/" className="brand">Bookly<span className="brand-dot">.</span></Link>
-          <span className="label booking-step-label">Krok {step} z 3</span>
+          <button className="back-link" onClick={() => navigate('/')}>← Wróć</button>
         </div>
       </header>
 
@@ -252,9 +257,10 @@ export default function Booking() {
             </span>
           ))}
         </div>
-        <div className="stepper-mobile label">
-          <span>Krok {step} z 3</span>
-          <span>{STEP_NAMES[step]}</span>
+        <div className="stepper-mobile" aria-hidden="true">
+          {([1, 2, 3] as Step[]).map((n) => (
+            <span key={n} className={`seg ${step >= n ? 'on' : ''}`} />
+          ))}
         </div>
 
         <div className="booking-layout">
@@ -296,28 +302,32 @@ export default function Booking() {
               <>
                 <div className="panel-heading">
                   <h2>Termin</h2>
-                  <button className="cal-today" onClick={() => { setMonth(monthOf(today)); if (counts[today] > 0) selectDate(today); }}>
-                    Dziś
-                  </button>
+                  <span className="meta label">{service ? `${service.durationMin} min` : 'wybierz dzień'}</span>
                 </div>
                 <div className="cal-head">
-                  <div className="cal-nav">
-                    <button
-                      className="cal-btn"
-                      aria-label="Poprzedni miesiąc"
-                      disabled={month <= monthOf(today)}
-                      onClick={() => setMonth(shiftMonth(month, -1))}
-                    >‹</button>
+                  <div className="cal-cluster">
+                    <span className="cal-title">{monthLabel(month)}</span>
+                    <div className="cal-nav">
+                      <button
+                        className="cal-btn"
+                        aria-label="Poprzedni miesiąc"
+                        disabled={month <= monthOf(today)}
+                        onClick={() => setMonth(shiftMonth(month, -1))}
+                      >‹</button>
+                      <button
+                        className="cal-btn"
+                        aria-label="Następny miesiąc"
+                        disabled={month >= monthOf(lastDate)}
+                        onClick={() => setMonth(shiftMonth(month, 1))}
+                      >›</button>
+                    </div>
                   </div>
-                  <span className="cal-title">{monthLabel(month)}</span>
-                  <div className="cal-nav">
-                    <button
-                      className="cal-btn"
-                      aria-label="Następny miesiąc"
-                      disabled={month >= monthOf(lastDate)}
-                      onClick={() => setMonth(shiftMonth(month, 1))}
-                    >›</button>
-                  </div>
+                  <button
+                    className="cal-today"
+                    onClick={() => { setMonth(monthOf(today)); if (counts[today] > 0) selectDate(today); }}
+                  >
+                    Dziś
+                  </button>
                 </div>
                 <div className="cal-weekdays" aria-hidden="true">
                   {['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'].map((d) => <span key={d}>{d}</span>)}
@@ -333,11 +343,19 @@ export default function Booking() {
                     const count = counts[c.date] ?? 0;
                     const inRange = c.date >= today && c.date <= lastDate;
                     const enabled = inRange && count > 0;
+                    const weekday = new Date(`${c.date}T12:00:00Z`).getUTCDay();
+                    const cls = [
+                      'day',
+                      c.date === date ? 'selected' : '',
+                      c.date === today ? 'today' : '',
+                      c.date < today ? 'past' : '',
+                      weekday === 0 || weekday === 6 ? 'weekend' : '',
+                    ].filter(Boolean).join(' ');
                     return (
                       <button
                         key={c.date}
                         type="button"
-                        className={`day ${c.date === date ? 'selected' : ''} ${c.date === today ? 'today' : ''}`}
+                        className={cls}
                         disabled={!enabled}
                         aria-pressed={c.date === date}
                         aria-label={prettyDate(c.date)}
@@ -451,6 +469,7 @@ export default function Booking() {
                     <input
                       id="f-name"
                       className="input"
+                      placeholder="np. Anna Kowalska"
                       value={form.customerName}
                       aria-invalid={!!errors.customerName}
                       aria-describedby={errors.customerName ? 'err-name' : undefined}
@@ -464,6 +483,7 @@ export default function Booking() {
                     <input
                       id="f-phone"
                       className="input"
+                      placeholder="np. 600 100 200"
                       value={form.customerPhone}
                       aria-invalid={!!errors.customerPhone}
                       aria-describedby={errors.customerPhone ? 'err-phone' : undefined}
@@ -478,6 +498,7 @@ export default function Booking() {
                     <input
                       id="f-email"
                       className="input"
+                      placeholder="np. anna@example.com"
                       value={form.customerEmail}
                       aria-invalid={!!errors.customerEmail}
                       aria-describedby={errors.customerEmail ? 'err-email' : undefined}
@@ -492,6 +513,7 @@ export default function Booking() {
                     <textarea
                       id="f-notes"
                       className="textarea"
+                      placeholder="np. krótko po bokach"
                       rows={3}
                       value={form.notes}
                       onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -553,6 +575,7 @@ export default function Booking() {
             <div className="summary-sub">
               {service && date && slot ? `${prettyDate(date)} · ${slot}–${endTime(slot, service.durationMin)}` : service ? `${service.durationMin} min` : '—'}
             </div>
+            {renderSummaryTotal()}
             {renderSummaryRows()}
             <div className="summary-actions">
               {step === 2 && (
@@ -598,6 +621,7 @@ export default function Booking() {
           <div className="summary-sub">
             {service && date && slot ? `${prettyDate(date)} · ${slot}–${endTime(slot, service.durationMin)}` : '—'}
           </div>
+          {renderSummaryTotal()}
           {renderSummaryRows()}
         </div>
       )}

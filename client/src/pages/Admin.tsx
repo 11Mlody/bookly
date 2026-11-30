@@ -294,7 +294,13 @@ export default function Admin() {
                               </div>
                             ) : (
                               <div className="actions-cell">
-                                <button className="btn btn-ghost" onClick={() => startCancel(b.id)}>Anuluj</button>
+                                <button
+                                  className="cancel-link"
+                                  aria-label={`Anuluj rezerwację: ${b.customerName}, ${b.date} ${b.time}`}
+                                  onClick={() => startCancel(b.id)}
+                                >
+                                  Anuluj
+                                </button>
                               </div>
                             )}
                           </td>
@@ -394,7 +400,13 @@ export default function Admin() {
                             </button>
                           </div>
                         ) : (
-                          <button className="btn btn-ghost" onClick={() => startCancel(b.id)}>Anuluj</button>
+                          <button
+                            className="cancel-link"
+                            aria-label={`Anuluj rezerwację: ${b.customerName}, ${b.date} ${b.time}`}
+                            onClick={() => startCancel(b.id)}
+                          >
+                            Anuluj
+                          </button>
                         )
                       )}
                     </div>
