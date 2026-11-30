@@ -62,6 +62,8 @@
   margin-top: 32px;
   overflow-x: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
 }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
@@ -226,24 +228,27 @@
   .login-wrap { padding-block: 32px; }
   .login-title { font-size: 44px; }
   .admin-page { padding-block: 24px 96px; }
-  .kpis { flex-direction: column; gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
   .kpi { padding: 0; }
   .kpi + .kpi { padding-left: 0; }
   .kpi + .kpi::before { display: none; }
+  .kpi .k-label { font-family: var(--font-mono); }
+  .kpi .k-value { font-size: 24px; }
   .table-wrap { display: none; }
   .admin-cards { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
   .admin-card {
-    border: 1px solid var(--rule);
-    border-radius: var(--r-card);
-    background: var(--surface);
-    padding: 16px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
+    padding: 12px 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
   }
   .admin-card .top { display: flex; justify-content: space-between; gap: 12px; font-family: var(--font-mono); font-size: 15px; }
   .admin-card .svc { font-size: 14px; color: var(--muted); }
-  .admin-card .bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; }
-  .admin-card .btn-ghost, .admin-card .btn-danger-outline { height: 44px; }
+  .admin-card .bottom { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+  .admin-card .btn-ghost, .admin-card .btn-danger-outline { height: 36px; }
   .admin-card .detail-cancel { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 8px; }
 }

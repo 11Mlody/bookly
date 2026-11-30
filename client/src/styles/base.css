@@ -278,7 +278,10 @@ h1, h2, h3, p { margin: 0; }
 .input[aria-invalid='true'] { border-color: var(--danger); }
 .field-error { font-size: 13px; color: var(--danger); }
 .check-row { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; color: var(--muted); }
-.check-row input { width: 20px; height: 20px; accent-color: var(--brass); margin-top: 2px; flex: none; }
+.check-row input[type=checkbox] { appearance: none; width: 20px; height: 20px; border: 1px solid var(--rule-strong); border-radius: 2px; background: transparent; display: grid; place-content: center; margin-top: 2px; flex: none; }
+.check-row input[type=checkbox]::after { content: ""; width: 8px; height: 8px; background: var(--brass); transform: scale(0); transition: transform 120ms ease-out; }
+.check-row input[type=checkbox]:checked { border-color: var(--brass); }
+.check-row input[type=checkbox]:checked::after { transform: scale(1); }
 
 /* statuses */
 .status {
@@ -303,7 +306,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .status.paid { color: var(--ok); }
 .status.pending { color: var(--warn); }
-.status.cancelled { color: var(--faint); text-decoration: line-through; }
+.status.cancelled { color: var(--faint); font-weight: 400; }
 .status.refunded { color: var(--ok); }
 
 /* misc */
