@@ -174,26 +174,29 @@ export default function Home() {
               <p className="section-eyebrow label"><span className="idx">02</span> /</p>
               <h2 className="display-2" id="jak-title">Jak to działa</h2>
             </div>
-            <div className="steps3">
-              <div className="step">
-                <span className="rule" aria-hidden="true" />
-                <p className="idx">01</p>
-                <h3 className="h-card">Wybierz usługę</h3>
-                <p className="small">Cztery pozycje, jasny czas i cena.</p>
-              </div>
-              <div className="step">
-                <span className="rule" aria-hidden="true" />
-                <p className="idx">02</p>
-                <h3 className="h-card">Złap termin</h3>
-                <p className="small">Kalendarz pokazuje tylko realnie wolne sloty.</p>
-              </div>
-              <div className="step">
-                <span className="rule" aria-hidden="true" />
-                <p className="idx">03</p>
-                <h3 className="h-card">Zapłać zaliczkę</h3>
-                <p className="small">Stripe, 50 zł. Reszta na miejscu.</p>
-              </div>
-            </div>
+            <ol className="steps-rail">
+              <li className="step-card">
+                <span className="step-num" aria-hidden="true">01</span>
+                <div>
+                  <h3 className="h-card">Wybierz usługę</h3>
+                  <p className="small">Cztery pozycje, jasny czas i cena.</p>
+                </div>
+              </li>
+              <li className="step-card">
+                <span className="step-num" aria-hidden="true">02</span>
+                <div>
+                  <h3 className="h-card">Złap termin</h3>
+                  <p className="small">Kalendarz pokazuje tylko realnie wolne sloty.</p>
+                </div>
+              </li>
+              <li className="step-card">
+                <span className="step-num" aria-hidden="true">03</span>
+                <div>
+                  <h3 className="h-card">Zapłać zaliczkę</h3>
+                  <p className="small">Stripe, 50 zł. Reszta na miejscu.</p>
+                </div>
+              </li>
+            </ol>
           </div>
         </section>
 
@@ -204,23 +207,28 @@ export default function Home() {
               <h2 className="display-2" id="studio-title">Studio</h2>
             </div>
             <div className="studio-grid">
-              <div className="studio-media" aria-label="Zdjęcie studia — wersja demo bez zdjęcia">
-                <span className="wordmark-faint">Bookly</span>
+              <div className="studio-board">
+                <div className="studio-board-top">
+                  <span className="studio-board-wordmark">Bookly<span className="brand-dot">.</span></span>
+                  <span className="studio-board-open label">otwarte</span>
+                </div>
+                <table className="hours-table studio-board-table">
+                  <tbody>
+                    <tr><td>Pon–Pt</td><td>9:00–19:00</td></tr>
+                    <tr><td>Sob</td><td>9:00–15:00</td></tr>
+                    <tr><td>Nd</td><td>zamknięte</td></tr>
+                  </tbody>
+                </table>
+                <p className="studio-board-hours">
+                  9–19
+                  <small>pon–pt</small>
+                </p>
               </div>
               <div>
                 <p className="body muted">
                   Jeden fotel, jeden barber, zero pośpiechu. Rezerwacja online zajmuje mniej
                   czasu niż telefon — a termin widzisz od razu.
                 </p>
-                <div className="studio-hours">
-                  <table className="hours-table">
-                    <tbody>
-                      <tr><td>Pon–Pt</td><td>9:00–19:00</td></tr>
-                      <tr><td>Sob</td><td>9:00–15:00</td></tr>
-                      <tr><td>Nd</td><td>zamknięte</td></tr>
-                    </tbody>
-                  </table>
-                </div>
                 <div className="studio-meta">
                   <span>ul. Przykładowa 12, 20-001 Lublin</span>
                   <a href="tel:+48600000000">+48 600 000 000</a>

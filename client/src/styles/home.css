@@ -111,8 +111,14 @@
 }
 .slot-card-foot .price { color: var(--muted); }
 .slot-card-foot .price strong { color: var(--ink); font-weight: 500; }
-.slot-card-foot a { color: var(--brass); text-decoration: none; }
-.slot-card-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.slot-card-foot a {
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-strong);
+  padding-bottom: 2px;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+.slot-card-foot a:hover { color: var(--ink); border-bottom-color: var(--ink); }
 .slot-card-empty { color: var(--muted); font-size: 14px; padding: 24px 0; text-align: center; }
 
 /* sections */
@@ -160,29 +166,69 @@
 .service-list-foot { margin-top: 16px; color: var(--faint); }
 
 /* how it works */
-.steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
-.step .rule { display: block; width: 24px; height: 1px; background: var(--brass); margin-bottom: 24px; }
-.step .idx { color: var(--brass); font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; }
-.step h3 { margin-top: 8px; }
-.step p { margin-top: 8px; color: var(--muted); max-width: 34ch; }
+.steps-rail { margin-top: 48px; border-top: 1px solid var(--rule); }
+.step-card {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 4px 32px;
+  align-items: start;
+  padding: 28px 0 32px;
+  border-bottom: 1px solid var(--rule);
+}
+.step-card:nth-child(2) { padding-left: 88px; }
+.step-card:nth-child(3) { padding-left: 176px; }
+.step-num {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 5vw, 76px);
+  line-height: .8;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--faint);
+  letter-spacing: -.02em;
+}
+.step-card h3 { font-size: 21px; }
+.step-card p { margin-top: 6px; color: var(--muted); max-width: 44ch; }
 
 /* studio */
 .studio-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
-.studio-media {
+.studio-board {
   aspect-ratio: 3 / 4;
   max-height: 460px;
-  background: var(--surface);
-  border: 1px solid var(--rule);
-  border-radius: var(--r-card);
-  display: grid;
-  place-items: center;
+  border: 1px solid var(--rule-strong);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 28px 24px;
+  position: relative;
 }
-.studio-media .wordmark-faint {
+.studio-board-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.studio-board-wordmark { font-family: var(--font-display); font-size: 26px; line-height: 1; }
+.studio-board-open { color: var(--brass); }
+.studio-board-hours {
   font-family: var(--font-display);
-  font-size: 40px;
-  color: var(--faint);
+  font-size: clamp(60px, 6.4vw, 96px);
+  line-height: .82;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+  margin-top: auto;
 }
-.studio-hours { margin-top: 24px; }
+.studio-board-hours small {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-top: 12px;
+}
+.studio-board-table { margin-top: 24px; }
+.studio-board-table td { border-bottom: 1px solid var(--rule); padding: 6px 0; }
 .hours-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 13px; }
 .hours-table td { padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .hours-table td:first-child { color: var(--faint); text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
@@ -206,9 +252,10 @@
   .slot-card { width: 100%; max-width: 480px; }
 }
 @media (max-width: 1023px) {
-  .steps3 { grid-template-columns: 1fr; gap: 32px; }
+  .step-card { grid-template-columns: 88px minmax(0, 1fr); }
+  .step-card:nth-child(2), .step-card:nth-child(3) { padding-left: 0; }
   .studio-grid { grid-template-columns: 1fr; gap: 32px; }
-  .studio-media { max-width: 420px; }
+  .studio-board { max-width: 420px; max-height: 520px; }
   .section { padding-block: 64px; }
   .section--after-hero { padding-top: 48px; }
 }

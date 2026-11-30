@@ -45,15 +45,15 @@
 .kpi .k-label { color: var(--faint); font-size: 10px; }
 .kpi .k-value {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 40px;
   line-height: 1.1;
   color: var(--ink);
 }
-.kpi .k-value .unit { font-family: var(--font-mono); font-size: 11px; color: var(--faint); }
+.kpi .k-value .unit { font-family: var(--font-mono); font-size: 11px; line-height: 1.4; color: var(--faint); letter-spacing: .02em; }
 
 .tabs {
   display: flex;

@@ -275,14 +275,18 @@
 .summary-actions { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
 .summary-change {
   background: none;
-  border: 1px solid var(--rule);
-  border-radius: var(--r-input);
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
   color: var(--muted);
-  height: 44px;
+  padding: 10px 0;
   cursor: pointer;
-  font-size: 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
-.summary-change:hover { border-color: var(--rule-strong); color: var(--ink); }
+.summary-change:hover { border-bottom-color: var(--rule-strong); color: var(--ink); }
 .summary-hint { color: var(--faint); font-size: 12px; margin-top: 12px; text-align: center; }
 
 .booking-mobile-bar { display: none; }
