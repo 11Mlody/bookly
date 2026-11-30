@@ -1,225 +1,248 @@
 import { useEffect, useMemo, useState } from 'react';
-import { api, addDays, formatPln, prettyDate, warsawToday, weekdayOf, type Service } from '../api';
-
-type Step = 'service' | 'date' | 'slot' | 'form' | 'payment';
-
-const BUSINESS_DAYS = new Set([2, 3, 4, 5, 6]);
+import { api, dayNumber, formatPln, GROUP_LABELS, shortWeekday, slotGroup, type Service, type TodayDay } from '../api';
+import { Link, navigate } from '../router';
 
 export default function Home() {
   const [services, setServices] = useState<Service[]>([]);
-  const [error, setError] = useState('');
-
-  const [step, setStep] = useState<Step>('service');
-  const [service, setService] = useState<Service | null>(null);
-  const [dates, setDates] = useState<string[]>([]);
-  const [date, setDate] = useState('');
-  const [slots, setSlots] = useState<string[]>([]);
-  const [slot, setSlot] = useState('');
-  const [loadingSlots, setLoadingSlots] = useState(false);
-  const [form, setForm] = useState({ customerName: '', customerPhone: '', customerEmail: '' });
-  const [submitting, setSubmitting] = useState(false);
-  const [bookingId, setBookingId] = useState<number | null>(null);
-  const [paymentMode, setPaymentMode] = useState<'stripe' | 'demo' | null>(null);
-  const [paymentUrl, setPaymentUrl] = useState('');
-  const [demoPaid, setDemoPaid] = useState(false);
+  const [today, setToday] = useState<{ service: Service; days: TodayDay[] } | null>(null);
+  const [activeDay, setActiveDay] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    api<{ services: Service[] }>('/api/services').then((d) => setServices(d.services)).catch((e) => setError(e.message));
-    const today = warsawToday();
-    const list: string[] = [];
-    for (let i = 0; i < 14; i++) {
-      const d = addDays(today, i);
-      if (BUSINESS_DAYS.has(weekdayOf(d))) list.push(d);
-    }
-    setDates(list);
-    setDate(list[0] ?? '');
+    api<{ services: Service[] }>('/api/services').then((d) => setServices(d.services)).catch(() => {});
+    api<{ service: Service; days: TodayDay[] }>('/api/today').then(setToday).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!service || !date) return;
-    setLoadingSlots(true);
-    setSlots([]);
-    setSlot('');
-    api<{ slots: string[] }>(`/api/availability?serviceId=${service.id}&date=${date}`)
-      .then((d) => setSlots(d.slots))
-      .catch((e) => setError(e.message))
-      .finally(() => setLoadingSlots(false));
-  }, [service, date]);
-
-  const summary = useMemo(() => {
-    if (!service || !date || !slot) return null;
-    return { service, date, slot };
-  }, [service, date, slot]);
-
-  async function submitBooking() {
-    if (!summary) return;
-    setSubmitting(true);
-    setError('');
-    try {
-      const res = await api<{ bookingId: number; payment: { mode: 'stripe' | 'demo'; url?: string } }>('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ serviceId: summary.service.id, date: summary.date, slot: summary.slot, ...form }),
-      });
-      setBookingId(res.bookingId);
-      setPaymentMode(res.payment.mode);
-      if (res.payment.mode === 'stripe' && res.payment.url) {
-        window.location.href = res.payment.url;
-        return;
-      }
-      setPaymentUrl('');
-      setStep('payment');
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setSubmitting(false);
+  const day = today?.days[activeDay];
+  const groups = useMemo(() => {
+    if (!day) return [];
+    const out: Array<{ key: 'morning' | 'afternoon' | 'evening'; slots: string[] }> = [];
+    for (const key of ['morning', 'afternoon', 'evening'] as const) {
+      const slots = day.slots.filter((s) => slotGroup(s) === key).slice(0, 2);
+      if (slots.length > 0) out.push({ key, slots });
     }
-  }
+    return out;
+  }, [day]);
 
-  async function demoConfirm() {
-    if (!bookingId) return;
-    setSubmitting(true);
-    try {
-      await api('/api/payments/demo-confirm', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bookingId }),
-      });
-      setDemoPaid(true);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setSubmitting(false);
-    }
+  function pickSlot(date: string, time: string) {
+    if (!today) return;
+    navigate(`/rezerwacja?usluga=${today.service.id}&data=${date}&godzina=${time}`);
   }
 
   return (
-    <div className="page">
-      <header className="nav">
-        <div className="brand">BOOKLY<span className="brand-dot">.</span></div>
-        <a className="nav-link" href="#/admin">Panel admina</a>
+    <>
+      <header className="site-header">
+        <div className="container header-inner">
+          <Link to="/" className="brand">Bookly<span className="brand-dot">.</span></Link>
+          <nav className="nav" aria-label="Nawigacja główna">
+            <a href="#uslugi" className="label">Usługi</a>
+            <a href="#jak-to-dziala" className="label">Jak to działa</a>
+            <a href="#studio" className="label">Studio</a>
+          </nav>
+          <div className="header-actions">
+            <Link to="/rezerwacja" className="header-cta label">Zarezerwuj</Link>
+            <Link to="/admin" className="panel-link label">Panel</Link>
+            <button className="menu-btn" aria-label="Otwórz menu" onClick={() => setMenuOpen(true)}>Menu</button>
+          </div>
+        </div>
       </header>
 
-      <section className="hero">
-        <p className="eyebrow">Barber shop · rezerwacje online</p>
-        <h1>Umów wizytę<br /><em>w kilka kliknięć</em></h1>
-        <p className="hero-sub">Wybierz usługę, wolny termin i zapłać zaliczkę online. Bez telefonów, bez czekania.</p>
-        <a className="btn btn-gold" href="#rezerwacja">Zarezerwuj termin</a>
-      </section>
-
-      <section className="section" id="uslugi">
-        <h2 className="section-title">Usługi i cennik</h2>
-        <div className="cards">
-          {services.map((s) => (
-            <div className="card" key={s.id}>
-              <h3>{s.name}</h3>
-              <p className="card-desc">{s.description}</p>
-              <p className="card-meta">{s.durationMin} min · zaliczka {formatPln(s.depositCents)}</p>
-              <p className="card-price">{formatPln(s.priceCents)}</p>
-            </div>
-          ))}
+      {menuOpen && (
+        <div className="mobile-menu" role="dialog" aria-label="Menu">
+          <div className="mobile-menu-head">
+            <span className="brand">Bookly<span className="brand-dot">.</span></span>
+            <button className="menu-btn" aria-label="Zamknij menu" onClick={() => setMenuOpen(false)}>Zamknij</button>
+          </div>
+          <nav>
+            <a href="#uslugi" onClick={() => setMenuOpen(false)}>Usługi</a>
+            <a href="#jak-to-dziala" onClick={() => setMenuOpen(false)}>Jak to działa</a>
+            <a href="#studio" onClick={() => setMenuOpen(false)}>Studio</a>
+            <a href="/admin" onClick={(e) => { e.preventDefault(); setMenuOpen(false); navigate('/admin'); }}>Panel</a>
+          </nav>
+          <div style={{ marginTop: 'auto', paddingBottom: '72px' }}>
+            <Link to="/rezerwacja" className="btn btn-primary btn-block" onClick={() => setMenuOpen(false)}>Zarezerwuj wizytę</Link>
+          </div>
         </div>
-      </section>
+      )}
 
-      <section className="section" id="rezerwacja">
-        <h2 className="section-title">Rezerwacja</h2>
-        <div className="booking">
-          <ol className="steps">
-            {(['service', 'date', 'slot', 'form', 'payment'] as Step[]).map((s, i) => (
-              <li key={s} className={step === s ? 'active' : ''}>{i + 1}. {labelOf(s)}</li>
-            ))}
-          </ol>
+      <main>
+        <section className="hero">
+          <div className="container hero-grid">
+            <div className="hero-copy">
+              <p className="label hero-eyebrow">Bookly · Rezerwacje online</p>
+              <h1 className="display-1">Twoje krzesło.<br />Twój termin.</h1>
+              <p className="hero-lead">
+                Bookly zbiera usługę, termin i zaliczkę w jednym miejscu. Wybierasz wolny slot,
+                reszta dzieje się sama — bez telefonów i DM-ów.
+              </p>
+              <div className="hero-ctas">
+                <Link to="/rezerwacja" className="btn btn-primary">Zarezerwuj wizytę</Link>
+                <a href="#uslugi" className="link-underline">Zobacz cennik</a>
+              </div>
+              <div className="hero-facts label">
+                <span>45–75 min</span>
+                <span className="sep" aria-hidden="true" />
+                <span>Zaliczka 50 zł</span>
+                <span className="sep" aria-hidden="true" />
+                <span>anulowanie do 24 h</span>
+              </div>
+            </div>
 
-          {error && <p className="error">{error}</p>}
+            <aside className="slot-card" aria-label="Dostępne dziś">
+              <div className="slot-card-head">
+                <span className="label faint">Dostępne dziś</span>
+                <span className="label faint">{today ? `${today.days.length} dni` : '—'}</span>
+              </div>
+              {today && today.days.length > 0 ? (
+                <>
+                  <div className="slot-card-days">
+                    {today.days.map((d, i) => (
+                      <button
+                        key={d.date}
+                        className="slot-day"
+                        aria-pressed={i === activeDay}
+                        onClick={() => setActiveDay(i)}
+                      >
+                        <span className="dow">{shortWeekday(d.date)}</span>
+                        <span className="num">{dayNumber(d.date)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div className="slot-card-groups">
+                    {groups.map((g) => (
+                      <div key={g.key}>
+                        <p className="slot-group-label label">{GROUP_LABELS[g.key]}</p>
+                        <div className="slot-card-grid">
+                          {g.slots.map((t) => (
+                            <button key={t} className="slot-mini" onClick={() => pickSlot(day!.date, t)}>{t}</button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="slot-card-foot">
+                    <span className="price small">
+                      od <strong>{formatPln(today.service.priceCents)}</strong> · {today.service.durationMin} min
+                    </span>
+                    <Link to={`/rezerwacja?usluga=${today.service.id}`} className="small">Wybierz termin →</Link>
+                  </div>
+                </>
+              ) : (
+                <p className="slot-card-empty">Terminy na najbliższe dni pojawią się tutaj.</p>
+              )}
+            </aside>
+          </div>
+        </section>
 
-          {step === 'service' && (
-            <div className="cards">
-              {services.map((s) => (
-                <button className="card card-btn" key={s.id} onClick={() => { setService(s); setStep('date'); }}>
-                  <h3>{s.name}</h3>
-                  <p className="card-meta">{s.durationMin} min</p>
-                  <p className="card-price">{formatPln(s.priceCents)}</p>
-                  <p className="card-cta">Wybierz →</p>
-                </button>
+        <section className="section section--after-hero" id="uslugi" aria-labelledby="uslugi-title">
+          <div className="container">
+            <div className="section-head">
+              <p className="section-eyebrow label"><span className="idx">02</span> / Usługi i cennik</p>
+              <h2 className="display-2" id="uslugi-title">Usługi i cennik</h2>
+              <p className="section-sub">Każda wizyta to jeden termin. Cena znana przed rezerwacją.</p>
+            </div>
+            <div className="service-list">
+              {services.map((s, i) => (
+                <Link key={s.id} to={`/rezerwacja?usluga=${s.id}`} className="service-row">
+                  <span className="idx">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="service-name">{s.name}</span>
+                  <span className="service-dur">{s.durationMin} min</span>
+                  <span className="service-price">{formatPln(s.priceCents)}</span>
+                  <span className="arrow" aria-hidden="true">→</span>
+                </Link>
               ))}
             </div>
-          )}
+            <p className="service-list-foot label">Zaliczka 50 zł online, resztę płacisz na miejscu.</p>
+          </div>
+        </section>
 
-          {step === 'date' && (
+        <section className="section" id="jak-to-dziala" aria-labelledby="jak-title">
+          <div className="container">
+            <div className="section-head">
+              <p className="section-eyebrow label"><span className="idx">03</span> / Jak to działa</p>
+              <h2 className="display-2" id="jak-title">Jak to działa</h2>
+            </div>
+            <div className="steps3">
+              <div className="step">
+                <span className="rule" aria-hidden="true" />
+                <p className="idx">01</p>
+                <h3 className="h-card">Wybierz usługę</h3>
+                <p className="small">Cztery pozycje, jasny czas i cena.</p>
+              </div>
+              <div className="step">
+                <span className="rule" aria-hidden="true" />
+                <p className="idx">02</p>
+                <h3 className="h-card">Złap termin</h3>
+                <p className="small">Kalendarz pokazuje tylko realnie wolne sloty.</p>
+              </div>
+              <div className="step">
+                <span className="rule" aria-hidden="true" />
+                <p className="idx">03</p>
+                <h3 className="h-card">Zapłać zaliczkę</h3>
+                <p className="small">Stripe, 50 zł. Reszta na miejscu.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="studio" aria-labelledby="studio-title">
+          <div className="container">
+            <div className="section-head">
+              <p className="section-eyebrow label"><span className="idx">04</span> / Studio</p>
+              <h2 className="display-2" id="studio-title">Studio</h2>
+            </div>
+            <div className="studio-grid">
+              <div className="studio-media" aria-label="Zdjęcie studia — wersja demo bez zdjęcia">
+                <span className="wordmark-faint">Bookly</span>
+              </div>
+              <div>
+                <p className="body muted">
+                  Jeden fotel, jeden barber, zero pośpiechu. Rezerwacja online zajmuje mniej
+                  czasu niż telefon — a termin widzisz od razu.
+                </p>
+                <div className="studio-hours">
+                  <table className="hours-table">
+                    <tbody>
+                      <tr><td>Pon–Pt</td><td>9:00–19:00</td></tr>
+                      <tr><td>Sob</td><td>9:00–15:00</td></tr>
+                      <tr><td>Nd</td><td>zamknięte</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div className="studio-meta">
+                  <span>ul. Przykładowa 12, 20-001 Lublin</span>
+                  <a href="tel:+48600000000">+48 600 000 000</a>
+                  <span className="faint small">Dane przykładowe — projekt portfolio.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="container">
+          <div className="footer-top">
             <div>
-              <p className="pick-label">Wybrana usługa: <strong>{service?.name}</strong> <button className="link" onClick={() => setStep('service')}>zmień</button></p>
-              <div className="date-grid">
-                {dates.map((d) => (
-                  <button key={d} className={`date-chip ${d === date ? 'selected' : ''}`} onClick={() => setDate(d)}>
-                    {prettyDate(d)}
-                  </button>
-                ))}
-              </div>
-              <div className="row-end"><button className="btn btn-gold" disabled={!date} onClick={() => setStep('slot')}>Dalej</button></div>
+              <div className="footer-brand">Bookly<span className="brand-dot">.</span></div>
+              <p className="footer-note">Demo projekt portfolio.<br />Płatności w trybie testowym Stripe.</p>
             </div>
-          )}
-
-          {step === 'slot' && (
-            <div>
-              <p className="pick-label">{service?.name} · {date && prettyDate(date)} <button className="link" onClick={() => setStep('date')}>zmień</button></p>
-              {loadingSlots && <p>Ładowanie terminów…</p>}
-              {!loadingSlots && slots.length === 0 && <p className="muted">Brak wolnych terminów tego dnia.</p>}
-              <div className="slot-grid">
-                {slots.map((s) => (
-                  <button key={s} className={`slot-chip ${s === slot ? 'selected' : ''}`} onClick={() => setSlot(s)}>{s}</button>
-                ))}
-              </div>
-              <div className="row-end"><button className="btn btn-gold" disabled={!slot} onClick={() => setStep('form')}>Dalej</button></div>
+            <div className="footer-links">
+              <a href="#uslugi">Usługi</a>
+              <Link to="/rezerwacja">Rezerwacja</Link>
+              <Link to="/admin">Panel</Link>
             </div>
-          )}
-
-          {step === 'form' && (
-            <div className="form">
-              <p className="pick-label">{service?.name} · {date && prettyDate(date)} · {slot} <button className="link" onClick={() => setStep('slot')}>zmień</button></p>
-              <label>Imię i nazwisko
-                <input value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} placeholder="Jan Kowalski" />
-              </label>
-              <label>Telefon
-                <input value={form.customerPhone} onChange={(e) => setForm({ ...form, customerPhone: e.target.value })} placeholder="600 100 200" />
-              </label>
-              <label>E-mail
-                <input value={form.customerEmail} onChange={(e) => setForm({ ...form, customerEmail: e.target.value })} placeholder="jan@example.com" />
-              </label>
-              <p className="muted">Zaliczka: <strong>{service && formatPln(service.depositCents)}</strong> — płatna online. Pozostała kwota na miejscu.</p>
-              <div className="row-end">
-                <button className="btn btn-gold" disabled={submitting} onClick={submitBooking}>{submitting ? 'Przetwarzanie…' : 'Przejdź do płatności'}</button>
-              </div>
-            </div>
-          )}
-
-          {step === 'payment' && (
-            <div className="form">
-              {paymentMode === 'demo' && !demoPaid && (
-                <>
-                  <p>Tryb demo (bez kluczy Stripe): zasymuluj wpłatę zaliczki {service && formatPln(service.depositCents)}.</p>
-                  <button className="btn btn-gold" disabled={submitting} onClick={demoConfirm}>{submitting ? '…' : 'Zapłać zaliczkę (demo)'}</button>
-                </>
-              )}
-              {demoPaid && (
-                <>
-                  <p className="ok">Zaliczka opłacona. Rezerwacja potwierdzona.</p>
-                  <a className="btn btn-gold" href={`#/success?id=${bookingId}`}>Zobacz potwierdzenie</a>
-                </>
-              )}
-              {paymentMode === 'stripe' && <p className="muted">Przekierowujemy do Stripe…</p>}
-            </div>
-          )}
+          </div>
+          <div className="footer-bottom">
+            <span>© 2026 Bookly</span>
+            <span>dane przykładowe · Stripe test mode</span>
+          </div>
         </div>
-      </section>
-
-      <footer className="footer">
-        <p>BOOKLY — demo MVP. Godziny: wt–sob 9:00–18:00.</p>
-        <p><a className="nav-link" href="#/admin">Panel admina</a></p>
       </footer>
-    </div>
-  );
-}
 
-function labelOf(s: Step): string {
-  return { service: 'Usługa', date: 'Termin', slot: 'Godzina', form: 'Dane', payment: 'Płatność' }[s];
+      <div className="mobile-bar">
+        <Link to="/rezerwacja" className="btn btn-primary btn-block">Zarezerwuj</Link>
+      </div>
+    </>
+  );
 }

@@ -1,21 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { usePath } from './router';
 import Home from './pages/Home';
+import Booking from './pages/Booking';
+import Confirm from './pages/Confirm';
+import AdminLogin from './pages/AdminLogin';
 import Admin from './pages/Admin';
-import Success from './pages/Success';
-
-function useHashRoute(): string {
-  const [hash, setHash] = useState(window.location.hash);
-  useEffect(() => {
-    const onChange = () => setHash(window.location.hash);
-    window.addEventListener('hashchange', onChange);
-    return () => window.removeEventListener('hashchange', onChange);
-  }, []);
-  return hash.replace(/^#\/?/, '');
-}
 
 export default function App() {
-  const route = useHashRoute();
-  if (route.startsWith('admin')) return <Admin />;
-  if (route.startsWith('success')) return <Success />;
+  const path = usePath().split('?')[0];
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [path]);
+
+  if (path === '/rezerwacja') return <Booking />;
+  if (path === '/rezerwacja/potwierdzenie') return <Confirm />;
+  if (path === '/admin/login') return <AdminLogin />;
+  if (path === '/admin') return <Admin />;
   return <Home />;
 }

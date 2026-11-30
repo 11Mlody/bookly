@@ -1,13 +1,19 @@
-// Time helpers. All slot times are wall-clock times in Europe/Warsaw;
+// Time helpers. Slot times are wall-clock times in Europe/Warsaw;
 // the database stores UTC instants.
 
 export const TZ = 'Europe/Warsaw';
-// Business days as JS getDay() values: 2..6 = Tuesday..Saturday.
-export const BUSINESS_DAYS = new Set([2, 3, 4, 5, 6]);
-export const OPEN_TIME = '09:00';
-export const CLOSE_TIME = '18:00';
+// Per-weekday business hours (JS getDay: 0=Sun .. 6=Sat). null = closed.
+export const HOURS: Record<number, { open: string; close: string } | null> = {
+  0: null,                          // Sunday — closed
+  1: { open: '09:00', close: '19:00' }, // Monday
+  2: { open: '09:00', close: '19:00' },
+  3: { open: '09:00', close: '19:00' },
+  4: { open: '09:00', close: '19:00' },
+  5: { open: '09:00', close: '19:00' },
+  6: { open: '09:00', close: '15:00' }, // Saturday
+};
 export const SLOT_STEP_MIN = 30;
-export const BOOKING_WINDOW_DAYS = 14;
+export const BOOKING_WINDOW_DAYS = 60;
 // A booking must start at least this far in the future.
 export const LEAD_TIME_MIN = 120;
 
@@ -31,7 +37,7 @@ export function warsawWeekday(dateStr: string): number {
 }
 
 export function isBusinessDay(dateStr: string): boolean {
-  return BUSINESS_DAYS.has(warsawWeekday(dateStr));
+  return HOURS[warsawWeekday(dateStr)] !== null;
 }
 
 /** Today's date in Europe/Warsaw as YYYY-MM-DD. */
@@ -98,9 +104,10 @@ export interface Slot {
 
 /** Generate candidate slot start times for a service on a given date. */
 export function candidateSlots(dateStr: string, durationMin: number): Slot[] {
-  if (!isBusinessDay(dateStr)) return [];
-  const open = timeToMinutes(OPEN_TIME);
-  const close = timeToMinutes(CLOSE_TIME);
+  const hours = HOURS[warsawWeekday(dateStr)];
+  if (!hours) return [];
+  const open = timeToMinutes(hours.open);
+  const close = timeToMinutes(hours.close);
   const slots: Slot[] = [];
   for (let start = open; start + durationMin <= close; start += SLOT_STEP_MIN) {
     const time = minutesToTime(start);
